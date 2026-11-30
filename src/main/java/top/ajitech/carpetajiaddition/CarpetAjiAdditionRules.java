@@ -118,13 +118,14 @@ public final class CarpetAjiAdditionRules {
     }
 
     private static void register(String name, Recipe recipe) {
-        RECIPE_RULES.add(new RecipeRule(name, recipe));
+        RecipeRule rule = new RecipeRule(name, recipe);
+        RULES.add(rule);
+        RECIPE_RULES.add(rule);
     }
 
 
 
     public static void register() {
-        RECIPE_RULES.forEach(rule -> CarpetServer.settingsManager.addCarpetRule(rule));
         RULES.forEach(rule -> CarpetServer.settingsManager.addCarpetRule(rule));
     }
 }
