@@ -29,6 +29,8 @@
     "rules.lockAllHopper.HopperBlockEntityMixin",
     "rules.lockAllHopperMinecart.MinecartHopperMixin",
     "rules.noSnowGolemMelting.SnowGolemMixin",
+    "rules.noWanderingTraderDespawn.TraderLlamaMixin",
+    "rules.noWanderingTraderDespawn.WanderingTraderMixin",
     "rules.removeEnderPearlDamage.ThrownEnderPearlMixin",
     "rules.removeTooExpensive.AnvilMenuMixin",
     "rules.safeCreeper.CreeperMixin",

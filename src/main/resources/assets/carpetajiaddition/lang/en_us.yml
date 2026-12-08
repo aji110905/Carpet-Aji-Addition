@@ -112,6 +112,8 @@ carpetajiaddition:
         desc: "Beacons act as fully powered (level 4) without any pyramid and can select the secondary effect directly."
       endlessBeaconHeight:
         desc: "The vertical range of beacon effects spans from the bottom to the top of the world. Horizontal range is unaffected."
+      noWanderingTraderDespawn:
+        desc: "Wandering traders and their caravan llamas no longer despawn over time. Killing them and other removals still work. Note: the vanilla spawner does not check for an existing trader, so new traders keep spawning on schedule and will accumulate."
 
       commandFollow:
         desc: "Can use the /follow command."
