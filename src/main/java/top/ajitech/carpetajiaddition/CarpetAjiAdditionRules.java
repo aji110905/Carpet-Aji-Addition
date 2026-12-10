@@ -40,6 +40,7 @@ public final class CarpetAjiAdditionRules {
     public static final IntegerRule FULL_BEACON_RANGE = register("fullBeaconRange", 50, false, 1, Integer.MAX_VALUE, List.of("50", "200", "400", "800"));
     public static final BooleanRule ALWAYS_FULL_BEACON = register("alwaysFullBeacon", false);
     public static final BooleanRule ENDLESS_BEACON_HEIGHT = register("endlessBeaconHeight", false);
+    public static final BooleanRule NO_WANDERING_TRADER_DESPAWN = register("noWanderingTraderDespawn", false);
 
     private static BooleanRule register(String name, boolean defaultValue) {
         return register(true, name, List.of(), defaultValue, false);

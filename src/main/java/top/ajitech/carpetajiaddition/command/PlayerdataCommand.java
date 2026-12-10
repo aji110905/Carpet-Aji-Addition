@@ -10,6 +10,11 @@ import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
+//#if MC >= 260400
+//$$ import net.minecraft.commands.arguments.StringArgument;
+//$$ import net.minecraft.commands.suggestions.SuggestionProviders;
+//$$ import net.minecraft.commands.suggestions.SuggestionContext;
+//#endif
 import net.minecraft.server.MinecraftServer;
 //#if MC < 12109
 import net.minecraft.server.players.GameProfileCache;
@@ -37,15 +42,27 @@ public class PlayerdataCommand extends Command {
     @Override
     protected LiteralArgumentBuilder<CommandSourceStack> getCommand(CommandBuildContext buildContext) {
         return literal("playerdata")
+                //#if MC < 260400
                 .requires(CarpetAjiAdditionRules.COMMAND_PLAYERDATA::canUseCommand)
                 .then(literal("remove")
                         .then(argument("player", StringArgumentType.greedyString())
                                 .suggests(PlayerdataCommand::player)
                                 .executes(PlayerdataCommand::remove)));
+                //#else
+                //$$ .requires(CarpetAjiAdditionRules.COMMAND_PLAYERDATA.permissionCheck())
+                //$$ .then(literal("remove")
+                //$$         .then(argument("player", StringArgument.greedyString())
+                //$$                 .suggests(SuggestionProviders.serverOnly(PlayerdataCommand::player))
+                //$$                 .executes(PlayerdataCommand::remove)));
+                //#endif
     }
 
+    //#if MC < 260400
     private static CompletableFuture<Suggestions> player(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder) {
         MinecraftServer server = context.getSource().getServer();
+    //#else
+    //$$ private static CompletableFuture<Suggestions> player(MinecraftServer server, CommandContext<? extends SuggestionContext> context, SuggestionsBuilder builder) {
+    //#endif
         HashSet<String> names = new HashSet<>();
         //#if MC < 12109
         server.getPlayerList().getPlayers().forEach(player -> names.add(player.getGameProfile().getName()));

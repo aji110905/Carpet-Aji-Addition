@@ -7,6 +7,9 @@ import net.minecraft.commands.CommandSourceStack;
 import java.util.Collection;
 import java.util.EnumSet;
 import java.util.List;
+//#if MC >= 260400
+//$$ import java.util.function.Predicate;
+//#endif
 
 public class CommandRule extends EnumRule<CommandRuleValue> {
 
@@ -31,7 +34,13 @@ public class CommandRule extends EnumRule<CommandRuleValue> {
         return CommandRuleValue.class;
     }
 
+    //#if MC < 260400
     public boolean canUseCommand(CommandSourceStack source) {
         return CommandHelper.canUseCommand(source, value());
     }
+    //#else
+    //$$ public Predicate<CommandSourceStack> permissionCheck() {
+    //$$     return CommandHelper.commandPermission(this::value);
+    //$$ }
+    //#endif
 }

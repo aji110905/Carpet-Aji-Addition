@@ -1,6 +1,6 @@
 plugins {
-    id 'net.fabricmc.fabric-loom' version '1.17-SNAPSHOT' apply false
-    id 'net.fabricmc.fabric-loom-remap' version '1.17-SNAPSHOT' apply false
+    id 'net.fabricmc.fabric-loom' version '1.19-SNAPSHOT' apply false
+    id 'net.fabricmc.fabric-loom-remap' version '1.19-SNAPSHOT' apply false
     id "com.replaymod.preprocess" version "c5abb4fb12"
     id 'top.ajitech.modrinthpublish' version '1.1.0'
 }
@@ -16,6 +16,7 @@ preprocess {
     def mc260100 = createNode("26.1", 26_01_00, "")
     def mc260200 = createNode("26.2", 26_02_00, "")
     def mc260300 = createNode("26.3", 26_03_00, "")
+    def mc260400 = createNode("26.4", 26_04_00, "")
 
     mc12102.link(mc12100, null)
     mc12105.link(mc12102, null)
@@ -24,6 +25,7 @@ preprocess {
     mc260100.link(mc12111, null)
     mc260200.link(mc260100, null)
     mc260300.link(mc260200, null)
+    mc260400.link(mc260300, null)
 
     for (final def node in getNodes()) {
         findProject(node.project).ext.mcVersion = node.mcVersion

@@ -15,6 +15,12 @@ import net.fabricmc.loader.api.metadata.Person;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
+//#if MC >= 260400
+//$$ import net.minecraft.commands.arguments.StringArgument;
+//$$ import net.minecraft.commands.suggestions.SuggestionProviders;
+//$$ import net.minecraft.commands.suggestions.SuggestionContext;
+//$$ import net.minecraft.server.MinecraftServer;
+//#endif
 import net.minecraft.network.chat.*;
 
 //#if MC >= 12105
@@ -35,12 +41,21 @@ public class ModsCommand extends Command{
     @Override
     protected LiteralArgumentBuilder<CommandSourceStack> getCommand(CommandBuildContext buildContext) {
         return literal("mods")
+                //#if MC < 260400
                 .requires(CarpetAjiAdditionRules.COMMAND_MODS::canUseCommand)
                 .then(literal("list")
                                 .executes(ModsCommand::list))
                 .then(argument("mod", StringArgumentType.greedyString())
                                 .suggests(ModsCommand::mod)
                                 .executes(ModsCommand::mod));
+                //#else
+                //$$ .requires(CarpetAjiAdditionRules.COMMAND_MODS.permissionCheck())
+                //$$ .then(literal("list")
+                //$$         .executes(ModsCommand::list))
+                //$$ .then(argument("mod", StringArgument.greedyString())
+                //$$         .suggests(SuggestionProviders.serverOnly(ModsCommand::mod))
+                //$$         .executes(ModsCommand::mod));
+                //#endif
     }
 
     private static int list(CommandContext<CommandSourceStack> context) {
@@ -71,10 +86,12 @@ public class ModsCommand extends Command{
         return 1;
     }
 
+    //#if MC < 260400
     private static CompletableFuture<Suggestions> mod(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder) {
-        FabricLoader.getInstance().getAllMods().forEach(
-                mod -> builder.suggest(mod.getMetadata().getName())
-        );
+    //#else
+    //$$ private static CompletableFuture<Suggestions> mod(MinecraftServer server, CommandContext<? extends SuggestionContext> context, SuggestionsBuilder builder) {
+    //#endif
+        FabricLoader.getInstance().getAllMods().forEach(mod -> builder.suggest(mod.getMetadata().getName()));
         return builder.buildFuture();
     }
 

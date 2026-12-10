@@ -1,6 +1,7 @@
 package top.ajitech.carpetajiaddition.command;
 
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.suggestion.Suggestions;
 import top.ajitech.carpetajiaddition.CarpetAjiAdditionRules;
 import top.ajitech.carpetajiaddition.data.FollowCommandData;
 import top.ajitech.carpetajiaddition.util.ResourceLocationUtil;
@@ -18,6 +19,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 
 import java.util.HashSet;
+import java.util.concurrent.CompletableFuture;
 
 import static top.ajitech.carpetajiaddition.translate.TranslationsKey.CMD_FOLLOW;
 import static top.ajitech.carpetajiaddition.util.TranslateUtil.trc;
@@ -34,10 +36,7 @@ public class FollowCommand extends Command{
                                 .executes(FollowCommand::add)))
                 .then(literal("remove")
                         .then(argument("followItem", StringArgumentType.greedyString())
-                                .suggests((CommandContext<CommandSourceStack> context, SuggestionsBuilder builder) -> {
-                                    FollowCommandData.getInstance().getFollowItems().forEach(item -> builder.suggest(ResourceLocationUtil.getItemRegistryName(item)));
-                                    return builder.buildFuture();
-                                })
+                                .suggests(FollowCommand::followItem)
                                 .executes(FollowCommand::remove)))
                 .then(literal("list")
                         .executes(FollowCommand::list))
@@ -64,6 +63,11 @@ public class FollowCommand extends Command{
             source.sendFailure(trc(CMD_FOLLOW + "add.error", displayName.copy().setStyle(displayName.getStyle().withColor(ChatFormatting.RED))));
             return 0;
         }
+    }
+
+    private static CompletableFuture<Suggestions> followItem(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder) {
+        FollowCommandData.getInstance().getFollowItems().forEach(item -> builder.suggest(ResourceLocationUtil.getItemRegistryName(item)));
+        return builder.buildFuture();
     }
 
     private static int remove(CommandContext<CommandSourceStack> context){

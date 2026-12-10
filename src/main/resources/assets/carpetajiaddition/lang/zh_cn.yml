@@ -134,6 +134,9 @@ carpetajiaddition:
       endlessBeaconHeight:
         name: "无限信标高度"
         desc: "信标效果的垂直覆盖范围改为世界最底层到世界最顶层。水平范围不受影响。"
+      noWanderingTraderDespawn:
+        name: "不灭的流浪商人"
+        desc: "流浪商人与其随行的商队羊驼不会因时间流逝而消失。被击杀等移除不受影响。注意：原版刷新逻辑不检查已有商人，开启后新商人仍会周期刷新并逐渐累积。"
 
       commandFollow:
         name: "follow命令"
