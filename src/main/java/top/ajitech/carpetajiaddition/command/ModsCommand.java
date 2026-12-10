@@ -23,10 +23,8 @@ import net.minecraft.commands.CommandSourceStack;
 //#endif
 import net.minecraft.network.chat.*;
 
-//#if MC >= 12105
-//$$ import java.net.URI;
-//$$ import java.net.URISyntaxException;
-//#endif
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
@@ -66,13 +64,8 @@ public class ModsCommand extends Command{
             component.setStyle(
                     Style
                             .EMPTY
-                            //#if MC < 12105
-                            .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, trc(CMD_MODS + "list.hover")))
-                            .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/mods " + name))
-                            //#else
-                            //$$ .withHoverEvent(new HoverEvent.ShowText(trc(CMD_MODS + "list.hover")))
-                            //$$ .withClickEvent(new ClickEvent.RunCommand("/mods " + name))
-                            //#endif
+                            .withHoverEvent(new HoverEvent.ShowText(trc(CMD_MODS + "list.hover")))
+                            .withClickEvent(new ClickEvent.RunCommand("/mods " + name))
             );
             set.add(component);
         }
@@ -160,27 +153,18 @@ public class ModsCommand extends Command{
                                     default -> key;
                                 }
                         );
-                        //#if MC < 12105
-                        text.setStyle(
-                                Style
-                                        .EMPTY
-                                        .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, trc(CMD_MODS + "mods.feedback.contact.hover")))
-                                        .withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, entry.getValue()))
-                        );
-                        //#else
-                        //$$ Style style = Style.EMPTY.withHoverEvent(new HoverEvent.ShowText(trc(CMD_MODS + "mods.feedback.contact.hover")));
-                        //$$ URI uri;
-                        //$$ try {
-                        //$$     uri = new URI(entry.getValue());
-                        //$$ } catch (URISyntaxException e) {
-                        //$$     uri = null;
-                        //$$ }
-                        //$$ if (uri == null){
-                        //$$     text.setStyle(style);
-                        //$$ } else {
-                        //$$     text.setStyle(style.withClickEvent(new ClickEvent.OpenUrl(uri)));
-                        //$$ }
-                        //#endif
+                        Style style = Style.EMPTY.withHoverEvent(new HoverEvent.ShowText(trc(CMD_MODS + "mods.feedback.contact.hover")));
+                        URI uri;
+                        try {
+                            uri = new URI(entry.getValue());
+                        } catch (URISyntaxException e) {
+                            uri = null;
+                        }
+                        if (uri == null){
+                            text.setStyle(style);
+                        } else {
+                            text.setStyle(style.withClickEvent(new ClickEvent.OpenUrl(uri)));
+                        }
                         texts.add(text);
                     }
                     list.add(trc(

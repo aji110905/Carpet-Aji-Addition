@@ -1,7 +1,7 @@
 package top.ajitech.carpetajiaddition.mixin.rules.lockAllHopperMinecart;
 
 import top.ajitech.carpetajiaddition.CarpetAjiAdditionRules;
-import net.minecraft.world.entity.vehicle.MinecartHopper;
+import net.minecraft.world.entity.vehicle.minecart.MinecartHopper;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;

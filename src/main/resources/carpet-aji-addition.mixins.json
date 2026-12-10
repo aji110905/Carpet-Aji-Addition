@@ -2,7 +2,7 @@
   "required": true,
   "minVersion": "0.8",
   "package": "top.ajitech.carpetajiaddition.mixin",
-  "compatibilityLevel": "JAVA_21",
+  "compatibilityLevel": "JAVA_25",
   "plugin": "top.ajitech.carpetajiaddition.mixin.CarpetAjiAdditionMixinPlugin",
   "mixins": [
     "carpet.SettingsManagerMixin",

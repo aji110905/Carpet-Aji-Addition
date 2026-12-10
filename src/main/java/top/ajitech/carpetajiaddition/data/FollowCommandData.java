@@ -48,12 +48,12 @@ public class FollowCommandData implements Data {
         ListTag followItemsTag = (ListTag) compound.get("followItems");
         if (followItemsTag != null) {
             for (Tag intTag : followItemsTag) {
-                followItems.add(Item.byId(((IntTag) intTag).getAsInt()));
+                followItems.add(Item.byId(((IntTag) intTag).intValue()));
             }
         }
         IntTag colorTag = (IntTag) compound.get("color");
         if (colorTag != null) {
-            color = ChatFormatting.getById(colorTag.getAsInt());
+            color = ChatFormatting.getById(colorTag.intValue());
         }
     }
 

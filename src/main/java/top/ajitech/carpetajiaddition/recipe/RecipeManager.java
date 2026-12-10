@@ -1,14 +1,15 @@
 package top.ajitech.carpetajiaddition.recipe;
 
-import com.google.gson.JsonElement;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import top.ajitech.carpetajiaddition.CarpetAjiAdditionRules;
 import top.ajitech.carpetajiaddition.setting.Rule;
 
-import java.util.*;
+import java.util.List;
+import java.util.SortedMap;
 
 import static top.ajitech.carpetajiaddition.CarpetAjiAdditionMod.MOD_ID;
 
@@ -19,8 +20,8 @@ public class RecipeManager {
         this.server = server;
     }
 
-    public void registerRecipe(Map<ResourceLocation, JsonElement> map) {
-        CarpetAjiAdditionRules.RECIPE_RULES.forEach(rule -> rule.addToRecipeMap(map));
+    public void registerRecipe(SortedMap<Identifier, net.minecraft.world.item.crafting.Recipe<?>> map, HolderLookup.Provider provider) {
+        CarpetAjiAdditionRules.RECIPE_RULES.forEach(rule -> rule.addToRecipeMap(map, provider));
     }
 
     public void onRecipeRuleValueChanged(){
@@ -30,7 +31,7 @@ public class RecipeManager {
         server.execute(() -> {
             server.reloadResources(server.getPackRepository().getSelectedIds());
             for (RecipeHolder<?> recipe : server.getRecipeManager().getRecipes()) {
-                if (!recipe.id().getNamespace().equals(MOD_ID)) {
+                if (!recipe.id().identifier().getNamespace().equals(MOD_ID)) {
                     continue;
                 }
                 for (ServerPlayer player : server.getPlayerList().getPlayers()) {
@@ -47,7 +48,7 @@ public class RecipeManager {
             return;
         }
         for (RecipeHolder<?> recipe : server.getRecipeManager().getRecipes()) {
-            if (recipe.id().getNamespace().equals(MOD_ID) && !player.getRecipeBook().contains(recipe.id())) {
+            if (recipe.id().identifier().getNamespace().equals(MOD_ID) && !player.getRecipeBook().contains(recipe.id())) {
                 player.awardRecipes(List.of(recipe));
             }
         }

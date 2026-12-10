@@ -6,14 +6,10 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import top.ajitech.carpetajiaddition.CarpetAjiAdditionRules;
 
-//#if MC < 12111
-import net.minecraft.world.level.dimension.DimensionType;
-//#else
-//$$ import net.minecraft.core.BlockPos;
-//$$ import net.minecraft.world.attribute.EnvironmentAttribute;
-//$$ import net.minecraft.world.attribute.EnvironmentAttributeSystem;
-//$$ import net.minecraft.world.attribute.EnvironmentAttributes;
-//#endif
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.attribute.EnvironmentAttribute;
+import net.minecraft.world.attribute.EnvironmentAttributeSystem;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.level.block.IceBlock;
 
 @Mixin(IceBlock.class)
@@ -22,25 +18,13 @@ public abstract class IceBlockMixin {
             method = "playerDestroy",
             at = @At(
                     value = "INVOKE",
-    //#if MC < 12111
-                    target = "Lnet/minecraft/world/level/dimension/DimensionType;ultraWarm()Z"
+                    target = "Lnet/minecraft/world/attribute/EnvironmentAttributeSystem;getValue(Lnet/minecraft/world/attribute/EnvironmentAttribute;Lnet/minecraft/core/BlockPos;)Ljava/lang/Object;"
             )
     )
-    private boolean waterInNether(DimensionType instance, Operation<Boolean> original) {
-        if (CarpetAjiAdditionRules.WATER_IN_NETHER.value()) {
-            return false;
+    private Object waterInNether(EnvironmentAttributeSystem instance, EnvironmentAttribute<?> attribute, BlockPos pos, Operation<Object> original) {
+        if (CarpetAjiAdditionRules.WATER_IN_NETHER.value() && attribute == EnvironmentAttributes.WATER_EVAPORATES) {
+            return Boolean.FALSE;
         }
-        return original.call(instance);
+        return original.call(instance, attribute, pos);
     }
-    //#else
-    //$$                 target = "Lnet/minecraft/world/attribute/EnvironmentAttributeSystem;getValue(Lnet/minecraft/world/attribute/EnvironmentAttribute;Lnet/minecraft/core/BlockPos;)Ljava/lang/Object;"
-    //$$         )
-    //$$ )
-    //$$ private Object waterInNether(EnvironmentAttributeSystem instance, EnvironmentAttribute<?> attribute, BlockPos pos, Operation<Object> original) {
-    //$$     if (CarpetAjiAdditionRules.WATER_IN_NETHER.value() && attribute == EnvironmentAttributes.WATER_EVAPORATES) {
-    //$$         return Boolean.FALSE;
-    //$$     }
-    //$$     return original.call(instance, attribute, pos);
-    //$$ }
-    //#endif
 }

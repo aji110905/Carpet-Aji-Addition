@@ -43,14 +43,10 @@ public class BetterLogCommandData implements Data{
         }
         if (isFirstLoad && CarpetAjiAdditionRules.BETTER_LOG_COMMAND.value()) {
             CompoundTag tag1 = (CompoundTag) tag;
-            for (String string : tag1.getAllKeys()) {
+            for (String string : tag1.keySet()) {
                 CompoundTag tag2 = (CompoundTag) tag1.get(string);
-                for (String string1 : tag2.getAllKeys()) {
-                    //#if MC < 12105
-                    String s = tag2.getString(string1);
-                    //#else
-                    //$$ String s = tag2.getString(string1).orElseThrow();
-                    //#endif
+                for (String string1 : tag2.keySet()) {
+                    String s = tag2.getString(string1).orElseThrow();
                     if (s.equals("null")) {
                         s = null;
                     }

@@ -1,8 +1,12 @@
 package top.ajitech.carpetajiaddition.mixin.recipe;
 
+import net.minecraft.core.HolderLookup;
+import net.minecraft.world.item.crafting.RecipeManager;
 import org.spongepowered.asm.mixin.Mixin;
-import top.ajitech.carpetajiaddition.mixin.EmptyClass;
+import org.spongepowered.asm.mixin.gen.Accessor;
 
-@Mixin(EmptyClass.class)
+@Mixin(RecipeManager.class)
 public interface RecipeManagerAccessor {
+    @Accessor("registries")
+    HolderLookup.Provider carpetajiaddition$getRegistries();
 }

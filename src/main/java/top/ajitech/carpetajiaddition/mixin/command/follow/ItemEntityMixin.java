@@ -26,11 +26,7 @@ public abstract class ItemEntityMixin extends Entity{
 
     @Inject(method = "tick", at = @At("HEAD"))
     private void tick(CallbackInfo ci) {
-        //#if MC < 12109
-        MinecraftServer server = getServer();
-        //#else
-        //$$ MinecraftServer server = level().getServer();
-        //#endif
+        MinecraftServer server = level().getServer();
         if (server == null) {
             return;
         }

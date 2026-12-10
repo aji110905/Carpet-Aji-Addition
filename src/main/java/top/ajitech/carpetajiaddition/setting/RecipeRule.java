@@ -20,18 +20,14 @@ public class RecipeRule extends BooleanRule{
         CarpetAjiAdditionServer.getInstance().getRecipeManager().onRecipeRuleValueChanged();
     }
 
-    //#if MC < 12102
-    public void addToRecipeMap(Map<net.minecraft.resources.ResourceLocation, com.google.gson.JsonElement> map) {
-    //#elseif MC < 260300
-    //$$ public void addToRecipeMap(Map<net.minecraft.resources.ResourceLocation, net.minecraft.world.item.crafting.Recipe<?>> map, net.minecraft.core.HolderLookup.Provider provider) {
+    //#if MC < 260300
+    public void addToRecipeMap(Map<net.minecraft.resources.Identifier, net.minecraft.world.item.crafting.Recipe<?>> map, net.minecraft.core.HolderLookup.Provider provider) {
     //#else
     //$$ public void addToRecipeMap(net.minecraft.server.packs.PackResources packResources, Map<net.minecraft.resources.Identifier, net.minecraft.server.packs.resources.Resource> map, net.minecraft.resources.FileToIdConverter converter) {
     //#endif
         if (value()) {
-            //#if MC < 12102
-            recipe.addToRecipeMap(map);
-            //#elseif MC < 260300
-            //$$ recipe.addToRecipeMap(map, provider);
+            //#if MC < 260300
+            recipe.addToRecipeMap(map, provider);
             //#else
             //$$ recipe.addToRecipeMap(packResources, map, converter);
             //#endif

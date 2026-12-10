@@ -2,7 +2,9 @@ package top.ajitech.carpetajiaddition.recipe;
 
 import top.ajitech.carpetajiaddition.util.ResourceLocationUtil;
 import com.google.gson.*;
-import net.minecraft.resources.ResourceLocation;
+import com.mojang.serialization.JsonOps;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 
 import java.util.ArrayList;
@@ -13,22 +15,23 @@ import java.util.Map;
 public class ShapedRecipe implements Recipe {
     private static final String TYPE = "minecraft:crafting_shaped";
 
-    private final ResourceLocation recipeId;
+    private final Identifier recipeId;
     private final String[][] pattern;
     private final Map<Character, String> ingredients;
     private final String resultItem;
     private final int resultCount;
 
-    private ShapedRecipe(ResourceLocation recipeId, String[][] pattern, Map<Character, String> ingredients, String resultItem, int resultCount) {
+    private ShapedRecipe(Identifier recipeId, String[][] pattern, Map<Character, String> ingredients, String resultItem, int resultCount) {
         this.recipeId = recipeId;
         this.pattern = pattern;
         this.ingredients = ingredients;
         this.resultItem = resultItem;
         this.resultCount = resultCount;
+
     }
 
     @Override
-    public void addToRecipeMap(Map<ResourceLocation, JsonElement> map) {
+    public void addToRecipeMap(Map<Identifier, net.minecraft.world.item.crafting.Recipe<?>> map, HolderLookup.Provider provider) {
         JsonObject json = new JsonObject();
         json.add("type", new JsonPrimitive(TYPE));
         JsonArray jsonPattern = new JsonArray();
@@ -42,16 +45,17 @@ public class ShapedRecipe implements Recipe {
         json.add("pattern", jsonPattern);
         JsonObject jsonKey = new JsonObject();
         for (Map.Entry<Character, String> entry : ingredients.entrySet()) {
-            JsonObject itemJson = new JsonObject();
-            itemJson.addProperty("item", entry.getValue());
-            jsonKey.add(entry.getKey().toString(), itemJson);
+            jsonKey.addProperty(entry.getKey().toString(), entry.getValue());
         }
         json.add("key", jsonKey);
         JsonObject jsonResult = new JsonObject();
         jsonResult.addProperty("id", resultItem);
         jsonResult.addProperty("count", resultCount);
         json.add("result", jsonResult);
-        map.put(recipeId, json);
+        map.put(
+                recipeId,
+                net.minecraft.world.item.crafting.Recipe.CODEC.parse(provider.createSerializationContext(JsonOps.INSTANCE), json).getOrThrow(JsonParseException::new)
+        );
     }
 
     public static Builder builder(String recipeName, Item resultItem, int resultCount) {

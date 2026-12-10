@@ -23,11 +23,7 @@ public abstract class BeaconBlockEntityMixin {
     )
     private static <T extends Entity> List<T> endlessBeaconHeight(Level level, Class<T> type, AABB area, Operation<List<T>> original) {
         if (CarpetAjiAdditionRules.ENDLESS_BEACON_HEIGHT.value()) {
-            //#if MC < 12102
-            area = new AABB(area.minX, level.getMinBuildHeight(), area.minZ, area.maxX, area.maxY, area.maxZ);
-            //#else
-            //$$ area = new AABB(area.minX, level.getMinY(), area.minZ, area.maxX, area.maxY, area.maxZ);
-            //#endif
+            area = new AABB(area.minX, level.getMinY(), area.minZ, area.maxX, area.maxY, area.maxZ);
         }
         return original.call(level, type, area);
     }

@@ -1,11 +1,7 @@
 package top.ajitech.carpetajiaddition.mixin.rules.noWanderingTraderDespawn;
 
 import top.ajitech.carpetajiaddition.CarpetAjiAdditionRules;
-//#if MC < 12111
-import net.minecraft.world.entity.npc.WanderingTrader;
-//#else
-//$$ import net.minecraft.world.entity.npc.wanderingtrader.WanderingTrader;
-//#endif
+import net.minecraft.world.entity.npc.wanderingtrader.WanderingTrader;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;

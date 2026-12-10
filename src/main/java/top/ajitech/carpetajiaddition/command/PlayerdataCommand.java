@@ -1,8 +1,5 @@
 package top.ajitech.carpetajiaddition.command;
 
-//#if MC < 12109
-import com.mojang.authlib.GameProfile;
-//#endif
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -16,11 +13,7 @@ import net.minecraft.commands.CommandSourceStack;
 //$$ import net.minecraft.commands.suggestions.SuggestionContext;
 //#endif
 import net.minecraft.server.MinecraftServer;
-//#if MC < 12109
-import net.minecraft.server.players.GameProfileCache;
-//#else
-//$$ import net.minecraft.server.players.NameAndId;
-//#endif
+import net.minecraft.server.players.NameAndId;
 import net.minecraft.world.level.storage.LevelResource;
 import top.ajitech.carpetajiaddition.CarpetAjiAdditionRules;
 import top.ajitech.carpetajiaddition.util.FileUtil;
@@ -64,40 +57,20 @@ public class PlayerdataCommand extends Command {
     //$$ private static CompletableFuture<Suggestions> player(MinecraftServer server, CommandContext<? extends SuggestionContext> context, SuggestionsBuilder builder) {
     //#endif
         HashSet<String> names = new HashSet<>();
-        //#if MC < 12109
-        server.getPlayerList().getPlayers().forEach(player -> names.add(player.getGameProfile().getName()));
-        GameProfileCache profileCache = server.getProfileCache();
-        if (profileCache != null) {
-            ArrayList<Path> paths = new ArrayList<>();
-            paths.add(server.getWorldPath(LevelResource.PLAYER_ADVANCEMENTS_DIR));
-            paths.add(server.getWorldPath(LevelResource.PLAYER_STATS_DIR));
-            paths.add(server.getWorldPath(LevelResource.PLAYER_DATA_DIR));
-            HashSet<String> uuids = new HashSet<>();
-            for (Path path : paths) {
-                try (Stream<Path> stream = Files.list(path)) {
-                    stream.filter(Files::isRegularFile).map(FileUtil::getNameWithoutExtension).forEach(uuids::add);
-                } catch (IOException e) {
-                    throw new UncheckedIOException(e);
-                }
+        server.getPlayerList().getPlayers().forEach(player -> names.add(player.getGameProfile().name()));
+        ArrayList<Path> paths = new ArrayList<>();
+        paths.add(server.getWorldPath(LevelResource.PLAYER_ADVANCEMENTS_DIR));
+        paths.add(server.getWorldPath(LevelResource.PLAYER_STATS_DIR));
+        paths.add(server.getWorldPath(LevelResource.PLAYER_DATA_DIR));
+        HashSet<String> uuids = new HashSet<>();
+        for (Path path : paths) {
+            try (Stream<Path> stream = Files.list(path)) {
+                stream.filter(Files::isRegularFile).map(FileUtil::getNameWithoutExtension).forEach(uuids::add);
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
             }
-            uuids.forEach(uuid -> profileCache.get(UUID.fromString(uuid)).ifPresent(profile -> names.add(profile.getName())));
         }
-        //#else
-        //$$ server.getPlayerList().getPlayers().forEach(player -> names.add(player.getGameProfile().name()));
-        //$$ ArrayList<Path> paths = new ArrayList<>();
-        //$$ paths.add(server.getWorldPath(LevelResource.PLAYER_ADVANCEMENTS_DIR));
-        //$$ paths.add(server.getWorldPath(LevelResource.PLAYER_STATS_DIR));
-        //$$ paths.add(server.getWorldPath(LevelResource.PLAYER_DATA_DIR));
-        //$$ HashSet<String> uuids = new HashSet<>();
-        //$$ for (Path path : paths) {
-        //$$     try (Stream<Path> stream = Files.list(path)) {
-        //$$         stream.filter(Files::isRegularFile).map(FileUtil::getNameWithoutExtension).forEach(uuids::add);
-        //$$     } catch (IOException e) {
-        //$$         throw new UncheckedIOException(e);
-        //$$     }
-        //$$ }
-        //$$ uuids.forEach(uuid ->  server.services().nameToIdCache().get(UUID.fromString(uuid)).ifPresent(profile -> names.add(profile.name())));
-        //#endif
+        uuids.forEach(uuid ->  server.services().nameToIdCache().get(UUID.fromString(uuid)).ifPresent(profile -> names.add(profile.name())));
         names.forEach(builder::suggest);
         return builder.buildFuture();
     }
@@ -105,27 +78,13 @@ public class PlayerdataCommand extends Command {
     private static int remove(CommandContext<CommandSourceStack> context) {
         CommandSourceStack source = context.getSource();
         MinecraftServer server = source.getServer();
-        //#if MC < 12109
-        GameProfileCache profileCache = server.getProfileCache();
-        if (profileCache == null) {
-            return 0;
-        }
         String name = StringArgumentType.getString(context, "player");
-        GameProfile profile = profileCache.get(name).orElse(null);
-        if (profile == null) {
+        NameAndId nameAndId = server.services().nameToIdCache().get(name).orElse(null);
+        if (nameAndId == null) {
             source.sendFailure(trc(CMD_PLAYERDATA + "remove.error.not_exist", name));
             return 0;
         }
-        UUID uuid = profile.getId();
-        //#else
-        //$$ String name = StringArgumentType.getString(context, "player");
-        //$$ NameAndId nameAndId = server.services().nameToIdCache().get(name).orElse(null);
-        //$$ if (nameAndId == null) {
-        //$$     source.sendFailure(trc(CMD_PLAYERDATA + "remove.error.not_exist", name));
-        //$$     return 0;
-        //$$ }
-        //$$ UUID uuid = nameAndId.id();
-        //#endif
+        UUID uuid = nameAndId.id();
         if (server.getPlayerList().getPlayer(uuid) != null) {
             source.sendFailure(trc(CMD_PLAYERDATA + "remove.error.online"));
             return 0;

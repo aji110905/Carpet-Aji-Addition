@@ -7,8 +7,8 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.ServerScoreboard;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.vehicle.AbstractMinecartContainer;
-import net.minecraft.world.entity.vehicle.MinecartHopper;
+import net.minecraft.world.entity.vehicle.minecart.AbstractMinecartContainer;
+import net.minecraft.world.entity.vehicle.minecart.MinecartHopper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.scores.PlayerTeam;
 //#if MC >= 260200
@@ -39,11 +39,7 @@ public abstract class MinecartHopperMixin extends AbstractMinecartContainer{
 
     @Inject(method = "tick", at = @At("HEAD"))
     private void tick(CallbackInfo ci) {
-        //#if MC < 12109
-        MinecraftServer server = getServer();
-        //#else
-        //$$ MinecraftServer server = level().getServer();
-        //#endif
+        MinecraftServer server = level().getServer();
         if (server == null) {
             return;
         }

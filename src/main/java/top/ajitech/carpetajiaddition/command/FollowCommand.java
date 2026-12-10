@@ -15,7 +15,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.ColorArgument;
 import net.minecraft.commands.arguments.item.ItemArgument;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 
 import java.util.HashSet;
@@ -49,11 +49,7 @@ public class FollowCommand extends Command{
     }
 
     private static int add(CommandContext<CommandSourceStack> context){
-        //#if MC < 260100
-        Item item = ItemArgument.getItem(context, "item").getItem();
-        //#else
-        //$$ Item item = ItemArgument.getItem(context, "item").item().value();
-        //#endif
+        Item item = ItemArgument.getItem(context, "item").item().value();
         Component displayName = item.getDefaultInstance().getDisplayName();
         CommandSourceStack source = context.getSource();
         if (FollowCommandData.getInstance().addToFollowItems(item)){
@@ -71,13 +67,9 @@ public class FollowCommand extends Command{
     }
 
     private static int remove(CommandContext<CommandSourceStack> context){
-        ResourceLocation resourceLocation = ResourceLocation.parse(StringArgumentType.getString(context, "followItem"));
+        Identifier resourceLocation = Identifier.parse(StringArgumentType.getString(context, "followItem"));
         if (BuiltInRegistries.ITEM.containsKey(resourceLocation)){
-            //#if MC < 12102
-            Item item = BuiltInRegistries.ITEM.get(resourceLocation);
-            //#else
-            //$$ Item item = BuiltInRegistries.ITEM.get(resourceLocation).get().value();
-            //#endif
+            Item item = BuiltInRegistries.ITEM.get(resourceLocation).get().value();
             Component displayName = item.getDefaultInstance().getDisplayName();
             CommandSourceStack source = context.getSource();
             if (FollowCommandData.getInstance().removeFromFollowItems(item)){
