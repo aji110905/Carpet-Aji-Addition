@@ -14,6 +14,12 @@ import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.TeamColorArgument;
 import net.minecraft.commands.arguments.item.ItemArgument;
+//#if MC >= 260400
+//$$ import net.minecraft.commands.arguments.StringArgument;
+//$$ import net.minecraft.commands.suggestions.SuggestionProviders;
+//$$ import net.minecraft.commands.suggestions.SuggestionContext;
+//$$ import net.minecraft.server.MinecraftServer;
+//#endif
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
@@ -31,6 +37,7 @@ public class FollowCommand extends Command{
     @Override
     protected LiteralArgumentBuilder<CommandSourceStack> getCommand(CommandBuildContext buildContext) {
         return literal("follow")
+                //#if MC < 260400
                 .requires(CarpetAjiAdditionRules.COMMAND_MODS::canUseCommand)
                 .then(literal("add")
                         .then(argument("item", ItemArgument.item(buildContext))
@@ -47,6 +54,24 @@ public class FollowCommand extends Command{
                                         .executes(FollowCommand::setColor)))
                         .then(literal("show")
                                 .executes(FollowCommand::showColor)));
+                //#else
+                //$$ .requires(CarpetAjiAdditionRules.COMMAND_MODS.permissionCheck())
+                //$$ .then(literal("add")
+                //$$         .then(argument("item", ItemArgument.item())
+                //$$                 .executes(FollowCommand::add)))
+                //$$ .then(literal("remove")
+                //$$         .then(argument("followItem", StringArgument.greedyString())
+                //$$                 .suggests(SuggestionProviders.serverOnly(FollowCommand::followItem))
+                //$$                 .executes(FollowCommand::remove)))
+                //$$ .then(literal("list")
+                //$$         .executes(FollowCommand::list))
+                //$$ .then(literal("color")
+                //$$         .then(literal("set")
+                //$$                 .then(argument("color", TeamColorArgument.teamColor())
+                //$$                         .executes(FollowCommand::setColor)))
+                //$$         .then(literal("show")
+                //$$                 .executes(FollowCommand::showColor)));
+                //#endif
     }
 
     private static int add(CommandContext<CommandSourceStack> context){
@@ -62,7 +87,11 @@ public class FollowCommand extends Command{
         }
     }
 
+    //#if MC < 260400
     private static CompletableFuture<Suggestions> followItem(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder) {
+    //#else
+    //$$ private static CompletableFuture<Suggestions> followItem(MinecraftServer server, CommandContext<? extends SuggestionContext> context, SuggestionsBuilder builder) {
+    //#endif
         FollowCommandData.getInstance().getFollowItems().forEach(item -> builder.suggest(ResourceLocationUtil.getItemRegistryName(item)));
         return builder.buildFuture();
     }
